@@ -163,7 +163,11 @@ function parseCSV(text) {
 
 // Timing-safe verification of LINE Signature header
 function verifySignature(req) {
-  if (!CH_SECRET) return true; // Skip if secret is not configured
+  if (!CH_SECRET) {
+    // Fail closed: without a channel secret no request can be authenticated
+    console.error('LINE_CHANNEL_SECRET is not set; rejecting webhook request');
+    return false;
+  }
   const signature = req.headers['x-line-signature'];
   if (!signature || !req.rawBody) return false;
 
